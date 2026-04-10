@@ -18,7 +18,7 @@ function makeGroup() {
         .filter(m => m.length > 0);
 
     let newGroup = {
-        id: Date.now(),  // simple unique id
+        id: Date.now(),  
         name: gName,
         members: cleanMembers,
         expenses: []
@@ -131,7 +131,69 @@ function renderExpenses() {
 
         box.appendChild(div);
     });
+
+    calculateBalances();
 }
 
+function calculateBalances() {
+    let grp = groupData.find(g => g.id === activeGroupId);
+    let box = document.getElementById("balanceSection");
+
+    box.innerHTML = "";
+
+    if (!grp || grp.expenses.length === 0) {
+        return;
+    }
+
+    let memberSpent = {};
+
+    // initialize
+    grp.members.forEach(m => {
+        memberSpent[m] = 0;
+    });
+
+    // total spent by each
+    grp.expenses.forEach(e => {
+        memberSpent[e.paidBy] += e.amount;
+    });
+
+    // total expense
+    let total = grp.expenses.reduce((sum, e) => sum + e.amount, 0);
+
+    let equalShare = total / grp.members.length;
+
+    let result = [];
+
+    grp.members.forEach(m => {
+        let diff = memberSpent[m] - equalShare;
+
+        result.push({
+            name: m,
+            balance: diff
+        });
+    });
+
+    // separate who owes & who gets
+    let owes = result.filter(r => r.balance < 0);
+    let gets = result.filter(r => r.balance > 0);
+
+    // simple matching
+    owes.forEach(o => {
+        gets.forEach(g => {
+            if (o.balance === 0) return;
+
+            let amt = Math.min(Math.abs(o.balance), g.balance);
+
+            if (amt > 0) {
+                let p = document.createElement("p");
+                p.innerText = `${o.name} → ${g.name} ₹${amt.toFixed(0)}`;
+                box.appendChild(p);
+
+                o.balance += amt;
+                g.balance -= amt;
+            }
+        });
+    });
+}
 
 renderGroups();
