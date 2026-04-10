@@ -39,3 +39,18 @@ button {
     width: 300px;
     border-left: 5px solid #4caf50;
 }
+
+.balance-card {
+    display: flex;
+    justify-content: space-between;
+    background: #ffffff;
+    padding: 10px;
+    margin: 6px 0;
+    border-radius: 6px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    font-size: 14px;
+}
+
+.balance-card strong {
+    color: #4caf50;
+}

@@ -176,6 +176,10 @@ function calculateBalances() {
     // separate who owes & who gets
     let owes = result.filter(r => r.balance < 0);
     let gets = result.filter(r => r.balance > 0);
+    if (owes.length === 0 && gets.length === 0) {
+        box.innerHTML = "<p>All settled up 🎉</p>";
+        return;
+    }
 
     // simple matching
     owes.forEach(o => {
@@ -185,9 +189,17 @@ function calculateBalances() {
             let amt = Math.min(Math.abs(o.balance), g.balance);
 
             if (amt > 0) {
-                let p = document.createElement("p");
-                p.innerText = `${o.name} → ${g.name} ₹${amt.toFixed(0)}`;
-                box.appendChild(p);
+                let div = document.createElement("div");
+                div.className = "balance-card";
+
+                div.innerHTML = `
+                    <span>${o.name}</span>
+                    <span>→</span>
+                    <span>${g.name}</span>
+                    <strong>₹${amt.toFixed(0)}</strong>
+                `;
+
+                box.appendChild(div);
 
                 o.balance += amt;
                 g.balance -= amt;
