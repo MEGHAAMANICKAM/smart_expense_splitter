@@ -1,4 +1,5 @@
 let groupData = JSON.parse(localStorage.getItem("groups_v1")) || [];
+let activeGroupId = null;
 
 function makeGroup() {
     const nameEl = document.getElementById("grpName");
@@ -52,10 +53,85 @@ function renderGroups() {
         div.innerHTML = `
             <h3>${g.name}</h3>
             <p>Members: ${g.members.join(", ")}</p>
+            <button onclick="openGroup(${g.id})">Open</button>
         `;
 
         box.appendChild(div);
     });
 }
+
+function openGroup(id) {
+    activeGroupId = id;
+
+    let grp = groupData.find(g => g.id === id);
+
+    document.getElementById("expenseSection").style.display = "block";
+    document.getElementById("activeGroupTitle").innerText = grp.name;
+
+    let select = document.getElementById("paidBy");
+    select.innerHTML = "";
+
+    grp.members.forEach(m => {
+        let opt = document.createElement("option");
+        opt.value = m;
+        opt.textContent = m;
+        select.appendChild(opt);
+    });
+
+    renderExpenses();
+}
+
+function addExpense() {
+    let title = document.getElementById("expTitle").value.trim();
+    let amount = parseFloat(document.getElementById("expAmount").value);
+    let paidBy = document.getElementById("paidBy").value;
+
+    if (!title || isNaN(amount) || amount <= 0) {
+        alert("fill details properly 😅");
+        return;
+    }
+
+    let grp = groupData.find(g => g.id === activeGroupId);
+
+    let exp = {
+        id: Date.now(),
+        title: title,
+        amount: amount,
+        paidBy: paidBy
+    };
+
+    grp.expenses.push(exp);
+
+    localStorage.setItem("groups_v1", JSON.stringify(groupData));
+
+    document.getElementById("expTitle").value = "";
+    document.getElementById("expAmount").value = "";
+
+    renderExpenses();
+}
+
+
+function renderExpenses() {
+    let grp = groupData.find(g => g.id === activeGroupId);
+    let box = document.getElementById("expenseList");
+
+    box.innerHTML = "";
+
+    if (!grp || grp.expenses.length === 0) {
+        box.innerHTML = "<p>No expenses yet 👀</p>";
+        return;
+    }
+
+    grp.expenses.forEach(e => {
+        let div = document.createElement("div");
+
+        div.innerHTML = `
+            <p><b>${e.title}</b> - ₹${e.amount} (paid by ${e.paidBy})</p>
+        `;
+
+        box.appendChild(div);
+    });
+}
+
 
 renderGroups();

@@ -15,6 +15,18 @@
     </div>
 
     <div id="groupList"></div>
+    <div id="expenseSection" style="display:none; margin-top:20px;">
+    <h2 id="activeGroupTitle"></h2>
+
+    <input id="expTitle" placeholder="Expense (pizza, uber...)" />
+    <input id="expAmount" type="number" placeholder="Amount" />
+    
+    <select id="paidBy"></select>
+
+    <button onclick="addExpense()">Add Expense</button>
+
+    <div id="expenseList"></div>
+    </div>
 
     <script src="app.js"></script>
 </body>
