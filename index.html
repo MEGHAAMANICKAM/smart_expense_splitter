@@ -1,40 +1,54 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>SplitMate (working title 😄)</title>
+    <title>SplitMate 💸</title>
     <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
 
-    <h1>SplitMate 💸</h1>
+<div class="app">
 
-    <div class="group-box">
+    <h1>💸 SplitMate</h1>
+
+    <!-- Create Group -->
+    <div class="card">
         <input id="grpName" placeholder="Group name (Trip, Room etc)" />
         <input id="membersInput" placeholder="Members (comma separated)" />
-        <button onclick="makeGroup()">Create Group</button>
+        <button onclick="makeGroup()">+ Create Group</button>
     </div>
 
+    <!-- Group List -->
     <div id="groupList"></div>
-    <div id="expenseSection" style="display:none; margin-top:20px;">
-    <h2 id="activeGroupTitle"></h2>
 
-    <input id="expTitle" placeholder="Expense (pizza, uber...)" />
-    <input id="expAmount" type="number" placeholder="Amount" />
-    
-    <select id="paidBy"></select>
+    <!-- Expense Section -->
+    <div id="expenseSection" style="display:none;">
 
-    <button onclick="addExpense()">Add Expense</button>
+        <h2 id="activeGroupTitle"></h2>
 
-    <div id="expenseList"></div>
-    <div style="margin-top:15px;">
-        <h3>Settlements 💸</h3>
+        <div class="card">
+            <input id="expTitle" placeholder="Expense (pizza, rent...)" />
+            <input id="expAmount" type="number" placeholder="Amount" />
+            <select id="paidBy"></select>
+            <button onclick="addExpense()">+ Add Expense</button>
+        </div>
+
+        <!-- Expenses -->
+        <div id="expenseList"></div>
+
+        <!-- Balances -->
         <div id="balanceSection"></div>
+
+        <!-- Settle Button -->
         <button onclick="settleUp()" class="settle-btn">
             Settle Up 💸
         </button>
-    </div>
+
     </div>
 
-    <script src="app.js"></script>
+</div>
+
+<script src="app.js"></script>
+
 </body>
 </html>

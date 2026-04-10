@@ -51,18 +51,15 @@ function renderGroups() {
         div.style.borderLeft = `5px solid ${randomColor}`;
 
         div.innerHTML = `
-            <h3>${g.name}</h3>
-            <p>Members: ${g.members.join(", ")}</p>
+        <h3>${g.name}</h3>
+        <p>Members: ${g.members.join(", ")}</p>
+
+        <div class="group-actions">
             <button onclick="openGroup(${g.id})">Open</button>
-
-            <button onclick="editGroup(${g.id})" style="background:#2196f3; margin-top:5px;">
-                ✏️
-            </button>
-
-            <button onclick="deleteGroup(${g.id})" style="background:red; margin-top:5px;">
-                🗑️
-            </button>
-        `;
+            <button onclick="editGroup(${g.id})">Edit</button>
+            <button onclick="deleteGroup(${g.id})">Delete</button>
+        </div>
+    `;
 
         box.appendChild(div);
     });
@@ -296,8 +293,12 @@ function editExpense(expId) {
     let grp = groupData.find(g => g.id === activeGroupId);
     let exp = grp.expenses.find(e => e.id === expId);
 
-    let newAmount = prompt("Edit amount:", exp.amount);
+    // edit title
+    let newTitle = prompt("Edit expense name:", exp.title);
+    if (!newTitle) return;
 
+    // edit amount
+    let newAmount = prompt("Edit amount:", exp.amount);
     if (!newAmount) return;
 
     let val = parseFloat(newAmount);
@@ -307,7 +308,21 @@ function editExpense(expId) {
         return;
     }
 
+    // edit paidBy
+    let newPaidBy = prompt(
+        "Who paid? (" + grp.members.join(", ") + ")",
+        exp.paidBy
+    );
+
+    if (!newPaidBy || !grp.members.includes(newPaidBy.trim())) {
+        alert("Enter valid member name");
+        return;
+    }
+
+    // update values
+    exp.title = newTitle.trim();
     exp.amount = val;
+    exp.paidBy = newPaidBy.trim();
 
     localStorage.setItem("groups_v1", JSON.stringify(groupData));
 
