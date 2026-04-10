@@ -54,6 +54,14 @@ function renderGroups() {
             <h3>${g.name}</h3>
             <p>Members: ${g.members.join(", ")}</p>
             <button onclick="openGroup(${g.id})">Open</button>
+
+            <button onclick="editGroup(${g.id})" style="background:#2196f3; margin-top:5px;">
+                ✏️
+            </button>
+
+            <button onclick="deleteGroup(${g.id})" style="background:red; margin-top:5px;">
+                🗑️
+            </button>
         `;
 
         box.appendChild(div);
@@ -123,14 +131,25 @@ function renderExpenses() {
     }
 
     grp.expenses.forEach(e => {
-        let div = document.createElement("div");
+    let div = document.createElement("div");
 
-        div.innerHTML = `
-            <p><b>${e.title}</b> - ₹${e.amount} (paid by ${e.paidBy})</p>
-        `;
+    div.className = "expense-item";
 
-        box.appendChild(div);
-    });
+    div.innerHTML = `
+    <div class="exp-left">
+        <strong>${e.title}</strong>
+        <small>${autoCategory(e.title)}</small>
+        <small>₹${e.amount} • ${e.paidBy}</small>
+    </div>
+
+    <div class="exp-actions">
+        <button onclick="editExpense(${e.id})">✏️</button>
+        <button onclick="deleteExpense(${e.id})">🗑️</button>
+    </div>
+    `;
+
+    box.appendChild(div);
+});
 
     calculateBalances();
 }
@@ -230,6 +249,155 @@ function settleUp() {
 
     // refresh UI
     renderExpenses();
+}
+
+function deleteGroup(id) {
+    let confirmDelete = confirm("Delete this group?");
+
+    if (!confirmDelete) return;
+
+    groupData = groupData.filter(g => g.id !== id);
+
+    localStorage.setItem("groups_v1", JSON.stringify(groupData));
+
+    document.getElementById("expenseSection").style.display = "none";
+
+    renderGroups();
+}
+
+function editGroup(id) {
+    let grp = groupData.find(g => g.id === id);
+
+    let newMembers = prompt(
+        "Edit members (comma separated):",
+        grp.members.join(", ")
+    );
+
+    if (!newMembers) return;
+
+    let updated = newMembers
+        .split(",")
+        .map(m => m.trim())
+        .filter(m => m.length > 0);
+
+    if (updated.length < 1) {
+        alert("Need at least one member");
+        return;
+    }
+
+    grp.members = updated;
+
+    localStorage.setItem("groups_v1", JSON.stringify(groupData));
+
+    renderGroups();
+}
+
+function editExpense(expId) {
+    let grp = groupData.find(g => g.id === activeGroupId);
+    let exp = grp.expenses.find(e => e.id === expId);
+
+    let newAmount = prompt("Edit amount:", exp.amount);
+
+    if (!newAmount) return;
+
+    let val = parseFloat(newAmount);
+
+    if (isNaN(val) || val <= 0) {
+        alert("Invalid amount");
+        return;
+    }
+
+    exp.amount = val;
+
+    localStorage.setItem("groups_v1", JSON.stringify(groupData));
+
+    renderExpenses();
+}
+
+function deleteExpense(expId) {
+    let grp = groupData.find(g => g.id === activeGroupId);
+
+    grp.expenses = grp.expenses.filter(e => e.id !== expId);
+
+    localStorage.setItem("groups_v1", JSON.stringify(groupData));
+
+    renderExpenses();
+}
+
+function autoCategory(title) {
+    let t = title.toLowerCase();
+
+    // 🍕 Food
+    if (
+        t.includes("pizza") ||
+        t.includes("food") ||
+        t.includes("dinner") ||
+        t.includes("lunch") ||
+        t.includes("breakfast") ||
+        t.includes("burger") ||
+        t.includes("snack") ||
+        t.includes("coffee") ||
+        t.includes("tea") ||
+        t.includes("restaurant") ||
+        t.includes("hotel food")
+    ) return "🍕 Food";
+
+    // 🚗 Travel
+    if (
+        t.includes("uber") ||
+        t.includes("ola") ||
+        t.includes("bus") ||
+        t.includes("taxi") ||
+        t.includes("train") ||
+        t.includes("flight") ||
+        t.includes("petrol") ||
+        t.includes("fuel") ||
+        t.includes("auto") ||
+        t.includes("metro")
+    ) return "🚗 Travel";
+
+    // 🏠 Home / Utilities
+    if (
+        t.includes("rent") ||
+        t.includes("room") ||
+        t.includes("fan") ||
+        t.includes("electricity") ||
+        t.includes("water") ||
+        t.includes("maintenance") ||
+        t.includes("wifi") ||
+        t.includes("internet") ||
+        t.includes("gas")
+    ) return "🏠 Home";
+
+    // 🎬 Entertainment
+    if (
+        t.includes("movie") ||
+        t.includes("netflix") ||
+        t.includes("game") ||
+        t.includes("party") ||
+        t.includes("concert") ||
+        t.includes("spotify")
+    ) return "🎬 Fun";
+
+    // 🛍️ Shopping
+    if (
+        t.includes("shopping") ||
+        t.includes("clothes") ||
+        t.includes("dress") ||
+        t.includes("amazon") ||
+        t.includes("flipkart") ||
+        t.includes("purchase")
+    ) return "🛍️ Shopping";
+
+    // 💊 Health
+    if (
+        t.includes("medicine") ||
+        t.includes("hospital") ||
+        t.includes("doctor") ||
+        t.includes("pharmacy")
+    ) return "💊 Health";
+
+    return "🛒 Other";
 }
 
 renderGroups();

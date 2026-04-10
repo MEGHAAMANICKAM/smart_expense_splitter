@@ -64,3 +64,31 @@ button {
     margin-top: 10px;
     cursor: pointer;
 }
+
+.expense-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: white;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 6px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+
+.exp-left strong {
+    display: block;
+    font-size: 14px;
+}
+
+.exp-left small {
+    color: gray;
+}
+
+.exp-actions button {
+    margin-left: 5px;
+    border: none;
+    cursor: pointer;
+    background: none;
+    font-size: 16px;
+}
