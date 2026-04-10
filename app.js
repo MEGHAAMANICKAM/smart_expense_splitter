@@ -208,4 +208,28 @@ function calculateBalances() {
     });
 }
 
+function settleUp() {
+    let grp = groupData.find(g => g.id === activeGroupId);
+
+    if (!grp) return;
+
+    if (grp.expenses.length === 0) {
+        alert("Nothing to settle 😅");
+        return;
+    }
+
+    let confirmClear = confirm("Clear all expenses for this group?");
+
+    if (!confirmClear) return;
+
+    // clear expenses
+    grp.expenses = [];
+
+    // update storage
+    localStorage.setItem("groups_v1", JSON.stringify(groupData));
+
+    // refresh UI
+    renderExpenses();
+}
+
 renderGroups();
