@@ -11,7 +11,15 @@
 
 <div class="app">
 
-    <h1><i data-lucide="wallet"></i> SplitMate</h1>
+    <div class="navbar">
+        <h1><i data-lucide="wallet"></i> SplitMate</h1>
+        <div class="user-info">
+            <span id="userGreeting"></span>
+            <button onclick="logout()" class="logout-btn">
+                <i data-lucide="log-out"></i> Logout
+            </button>
+        </div>
+    </div>
 
     <div class="main-container center-start" id="layout">
 

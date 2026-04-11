@@ -1,7 +1,60 @@
-let groupData = JSON.parse(localStorage.getItem("groups_v1")) || [];
+const API_URL = 'http://localhost:5000';
+let groupData = [];
 let activeGroupId = null;
 
-function makeGroup() {
+// Check authentication on page load
+document.addEventListener('DOMContentLoaded', checkAuth);
+
+async function checkAuth() {
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+
+    if (!token || !user) {
+        window.location.href = '/login';
+        return;
+    }
+
+    // Display user greeting
+    document.getElementById('userGreeting').textContent = `Welcome, ${user.name}`;
+
+    // Load groups from backend
+    await loadGroups();
+}
+
+async function loadGroups() {
+    try {
+        const token = localStorage.getItem('token');
+        const response = await fetch(`${API_URL}/api/groups`, {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        if (response.status === 401) {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+            return;
+        }
+
+        const groups = await response.json();
+        groupData = groups;
+        renderGroups();
+    } catch (err) {
+        console.error('Error loading groups:', err);
+        alert('Unable to load groups. Make sure the server is running.');
+    }
+}
+
+function logout() {
+    if (confirm('Are you sure you want to logout?')) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/login';
+    }
+}
+
+async function makeGroup() {
     const nameEl = document.getElementById("grpName");
     const membersEl = document.getElementById("membersInput");
 
@@ -17,20 +70,31 @@ function makeGroup() {
         .map(m => m.trim())
         .filter(m => m.length > 0);
 
-    let newGroup = {
-        id: Date.now(),  
-        name: gName,
-        members: cleanMembers,
-        expenses: []
-    };
+    try {
+        const token = localStorage.getItem('token');
+        const response = await fetch(`${API_URL}/api/groups`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({
+                name: gName,
+                members: cleanMembers
+            })
+        });
 
-    groupData.push(newGroup);
-    localStorage.setItem("groups_v1", JSON.stringify(groupData));
+        if (!response.ok) {
+            throw new Error('Failed to create group');
+        }
 
-    nameEl.value = "";
-    membersEl.value = "";
+        nameEl.value = "";
+        membersEl.value = "";
 
-    renderGroups();
+        await loadGroups();
+    } catch (err) {
+        alert('Error creating group: ' + err.message);
+    }
 }
 
 function renderGroups() {
@@ -38,7 +102,7 @@ function renderGroups() {
     box.innerHTML = "";
 
     if (groupData.length === 0) {
-        box.innerHbox.innerHTML = "<p style='text-align:center'>No groups yet <i data-lucide='users'></i></p>";TML = "<p style='text-align:center'>No groups yet 👀</p>";
+        box.innerHTML = "<p style='text-align:center'>No groups yet <i data-lucide='users'></i></p>";
         return;
     }
 
@@ -46,8 +110,8 @@ function renderGroups() {
         let div = document.createElement("div");
         div.className = "group-card";
 
-        if (g.id === activeGroupId) {
-        div.classList.add("active-group");
+        if (g._id === activeGroupId) {
+            div.classList.add("active-group");
         }
 
         let colors = ["#4caf50", "#2196f3", "#ff9800", "#9c27b0"];
@@ -59,24 +123,22 @@ function renderGroups() {
         <p>Members: ${g.members.join(", ")}</p>
 
         <div class="group-actions">
-            <button class="open-btn" onclick="openGroup(${g.id})">Open</button>
-            <button class="edit-btn" onclick="editGroup(${g.id})">Edit</button>
-            <button class="delete-btn" onclick="deleteGroup(${g.id})">Delete</button>
+            <button class="open-btn" onclick="openGroup('${g._id}')">Open</button>
+            <button class="edit-btn" onclick="editGroup('${g._id}')">Edit</button>
+            <button class="delete-btn" onclick="deleteGroup('${g._id}')">Delete</button>
         </div>
     `;
 
         box.appendChild(div);
     });
     lucide.createIcons();
-    
 }
 
-function openGroup(id) {
+async function openGroup(id) {
     activeGroupId = id;
     document.getElementById("layout").classList.remove("center-start");
 
-
-    let grp = groupData.find(g => g.id === id);
+    let grp = groupData.find(g => g._id === id);
 
     document.getElementById("expenseSection").style.display = "block";
     document.getElementById("activeGroupTitle").innerText = grp.name;
@@ -89,15 +151,16 @@ function openGroup(id) {
         opt.value = m;
         opt.textContent = m;
         select.appendChild(opt);
-        document.getElementById("expenseSection").scrollIntoView({
+    });
+
+    document.getElementById("expenseSection").scrollIntoView({
         behavior: "smooth"
-        });
     });
 
     renderExpenses();
 }
 
-function addExpense() {
+async function addExpense() {
     let title = document.getElementById("expTitle").value.trim();
     let amount = parseFloat(document.getElementById("expAmount").value);
     let paidBy = document.getElementById("paidBy").value;
@@ -107,29 +170,43 @@ function addExpense() {
         return;
     }
 
-    let grp = groupData.find(g => g.id === activeGroupId);
+    try {
+        const token = localStorage.getItem('token');
+        const response = await fetch(`${API_URL}/api/groups/${activeGroupId}/expense`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({
+                title,
+                amount,
+                paidBy
+            })
+        });
 
-    let exp = {
-        id: Date.now(),
-        title: title,
-        amount: amount,
-        paidBy: paidBy
-    };
+        if (!response.ok) {
+            throw new Error('Failed to add expense');
+        }
 
-    grp.expenses.push(exp);
+        const result = await response.json();
 
-    localStorage.setItem("groups_v1", JSON.stringify(groupData));
+        // Update local group data
+        let grp = groupData.find(g => g._id === activeGroupId);
+        grp.expenses = result.group.expenses;
 
-    document.getElementById("expTitle").value = "";
-    document.getElementById("expAmount").value = "";
-    document.getElementById("expTitle").focus();
+        document.getElementById("expTitle").value = "";
+        document.getElementById("expAmount").value = "";
+        document.getElementById("expTitle").focus();
 
-    renderExpenses();
+        renderExpenses();
+    } catch (err) {
+        alert('Error adding expense: ' + err.message);
+    }
 }
 
-
 function renderExpenses() {
-    let grp = groupData.find(g => g.id === activeGroupId);
+    let grp = groupData.find(g => g._id === activeGroupId);
     let box = document.getElementById("expenseList");
 
     box.innerHTML = "";
@@ -140,25 +217,24 @@ function renderExpenses() {
     }
 
     grp.expenses.forEach(e => {
-    let div = document.createElement("div");
+        let div = document.createElement("div");
+        div.className = "expense-item";
 
-    div.className = "expense-item";
+        div.innerHTML = `
+        <div class="exp-left">
+            <strong>${e.title}</strong>
+            <small>${autoCategory(e.title)}</small>
+            <small>₹${e.amount} • ${e.paidBy}</small>
+        </div>
 
-    div.innerHTML = `
-    <div class="exp-left">
-        <strong>${e.title}</strong>
-        <small>${autoCategory(e.title)}</small>
-        <small>₹${e.amount} • ${e.paidBy}</small>
-    </div>
+        <div class="exp-actions">
+            <button title="Edit" onclick="editExpense('${e._id}')"><i data-lucide="edit" class="edit-icon"></i></button>
+            <button title="Delete" onclick="deleteExpense('${e._id}')"><i data-lucide="trash-2" class="delete-icon"></i></button>
+        </div>
+        `;
 
-    <div class="exp-actions">
-        <button title="Edit" onclick="editExpense(${e.id})"><i data-lucide="edit" class="edit-icon"></i></button>
-        <button title="Delete" onclick="deleteExpense(${e.id})"><i data-lucide="trash-2" class="delete-icon"></i></button>
-    </div>
-    `;
-
-    box.appendChild(div);
-});
+        box.appendChild(div);
+    });
 
     let total = grp.expenses.reduce((sum, e) => sum + e.amount, 0);
 
@@ -173,7 +249,7 @@ function renderExpenses() {
 }
 
 function calculateBalances() {
-    let grp = groupData.find(g => g.id === activeGroupId);
+    let grp = groupData.find(g => g._id === activeGroupId);
     let box = document.getElementById("balanceSection");
 
     box.innerHTML = "";
@@ -246,7 +322,7 @@ function calculateBalances() {
 }
 
 function settleUp() {
-    let grp = groupData.find(g => g.id === activeGroupId);
+    let grp = groupData.find(g => g._id === activeGroupId);
 
     if (!grp) return;
 
@@ -259,32 +335,39 @@ function settleUp() {
 
     if (!confirmClear) return;
 
-    // clear expenses
+    // clear expenses locally
     grp.expenses = [];
-
-    // update storage
-    localStorage.setItem("groups_v1", JSON.stringify(groupData));
-
-    // refresh UI
     renderExpenses();
 }
 
-function deleteGroup(id) {
+async function deleteGroup(id) {
     let confirmDelete = confirm("Delete this group?");
 
     if (!confirmDelete) return;
 
-    groupData = groupData.filter(g => g.id !== id);
+    try {
+        const token = localStorage.getItem('token');
+        const response = await fetch(`${API_URL}/api/groups/${id}`, {
+            method: 'DELETE',
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
 
-    localStorage.setItem("groups_v1", JSON.stringify(groupData));
+        if (!response.ok) {
+            throw new Error('Failed to delete group');
+        }
 
-    document.getElementById("expenseSection").style.display = "none";
-
-    renderGroups();
+        groupData = groupData.filter(g => g._id !== id);
+        document.getElementById("expenseSection").style.display = "none";
+        renderGroups();
+    } catch (err) {
+        alert('Error deleting group: ' + err.message);
+    }
 }
 
-function editGroup(id) {
-    let grp = groupData.find(g => g.id === id);
+async function editGroup(id) {
+    let grp = groupData.find(g => g._id === id);
 
     let newMembers = prompt(
         "Edit members (comma separated):",
@@ -304,15 +387,13 @@ function editGroup(id) {
     }
 
     grp.members = updated;
-
-    localStorage.setItem("groups_v1", JSON.stringify(groupData));
-
     renderGroups();
+    alert("Group updated (local only - not saved to database yet)");
 }
 
 function editExpense(expId) {
-    let grp = groupData.find(g => g.id === activeGroupId);
-    let exp = grp.expenses.find(e => e.id === expId);
+    let grp = groupData.find(g => g._id === activeGroupId);
+    let exp = grp.expenses.find(e => e._id === expId);
 
     // edit title
     let newTitle = prompt("Edit expense name:", exp.title);
@@ -345,18 +426,13 @@ function editExpense(expId) {
     exp.amount = val;
     exp.paidBy = newPaidBy.trim();
 
-    localStorage.setItem("groups_v1", JSON.stringify(groupData));
-
     renderExpenses();
 }
 
-function deleteExpense(expId) {
-    let grp = groupData.find(g => g.id === activeGroupId);
+async function deleteExpense(expId) {
+    let grp = groupData.find(g => g._id === activeGroupId);
 
-    grp.expenses = grp.expenses.filter(e => e.id !== expId);
-
-    localStorage.setItem("groups_v1", JSON.stringify(groupData));
-
+    grp.expenses = grp.expenses.filter(e => e._id !== expId);
     renderExpenses();
 }
 
@@ -435,5 +511,3 @@ function autoCategory(title) {
 
     return "<i data-lucide='package'></i> Other";
 }
-
-renderGroups();
