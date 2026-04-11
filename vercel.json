@@ -8,6 +8,10 @@
   ],
   "routes": [
     {
+      "src": "/(favicon\\.ico|.*\\.(js|css|png|jpg|svg|ico))",
+      "dest": "/server.js"
+    },
+    {
       "src": "/(.*)",
       "dest": "/server.js"
     }
