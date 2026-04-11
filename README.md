@@ -1,182 +1,184 @@
-# 🏦 SplitMate - Expense Splitter
+# 🏦 SplitMate
 
-A modern web app to split expenses easily with your friends. Built with Node.js, Express, MongoDB, and vanilla JavaScript.
+**SplitMate** is a polished expense splitting web application built for small groups and friend circles. The app supports user authentication, group creation, expense tracking, and automatic settlement suggestions using a modern responsive UI.
 
-## ✨ Features
+## 📌 Overview
 
-- 🔐 **User Authentication**: Secure signup and login with JWT
-- 💰 **Expense Management**: Create groups and track expenses
-- 📊 **Smart Settlement**: Automatically calculate who owes whom
-- 🎨 **Beautiful UI**: Glass morphism design with dark theme
-- 📱 **Responsive**: Works on desktop and mobile
-- ☁️ **Cloud Database**: MongoDB Atlas for easy deployment
+- **Backend**: Node.js + Express
+- **Frontend**: Vanilla HTML/CSS/JavaScript
+- **Database**: MongoDB Atlas with Mongoose
+- **Authentication**: JWT + bcrypt password hashing
+- **Hosting**: Render / Vercel compatible
 
-## 🚀 Quick Setup
+## 🚀 Key Features
 
-### Prerequisites
+- Secure **signup/login** flow
+- Create expense **groups** and maintain member lists
+- Add and track **shared expenses** per group
+- Automatic **expense split and settlement** calculations
+- Responsive UI with modern styling
+- Cloud-ready deployment support
 
-- Node.js (v14+)
+## 📦 Tech Stack
+
+- Node.js
+- Express.js
+- MongoDB Atlas
+- Mongoose
+- JSON Web Tokens (JWT)
+- bcryptjs
+- Vanilla JavaScript
+- HTML / CSS
+- Lucide icons
+
+## 🧩 Project Structure
+
+```text
+smart-expense-splitter/
+├── middleware/          # JWT middleware
+│   └── auth.js
+├── models/              # Database schemas
+│   ├── Group.js
+│   └── User.js
+├── routes/              # API routes
+│   ├── auth.js
+│   └── groups.js
+├── index.html           # Main authenticated UI
+├── login.html           # Login page
+├── signup.html          # Signup page
+├── app.js               # Frontend application logic
+├── styles.css           # Global styles
+├── server.js            # Express server entrypoint
+├── package.json         # Project manifest
+├── vercel.json          # Vercel deployment config
+└── .env                 # Local environment variables
+```
+
+## 🔧 Local Development
+
+### Requirements
+
+- Node.js v14+ or later
 - npm
-- MongoDB Atlas account (free tier available)
+- MongoDB Atlas account
 
-### Step 1: Get MongoDB Connection String
+### Setup
 
-1. Go to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
-2. Create a free account (if you don't have one)
-3. Create a new project and cluster
-4. Click "Connect" → "Drivers" → "Node.js"
-5. Copy the connection string
-6. Replace `<password>` with your database password
-
-### Step 2: Setup Environment Variables
-
-1. Open `.env` file in the project root
-2. Replace `MONGODB_URI` with your MongoDB connection string
-3. Change `JWT_SECRET` to a random secure string (e.g., use [randomkeygen.com](https://randomkeygen.com))
-
-Example `.env`:
-```
-MONGODB_URI=mongodb+srv://username:password@cluster0.xxxxx.mongodb.net/expense_splitter?retryWrites=true&w=majority
-JWT_SECRET=your-super-secret-key-change-this
-PORT=5000
-NODE_ENV=development
-```
-
-### Step 3: Install Dependencies
+1. Install dependencies:
 
 ```bash
 npm install
 ```
 
-### Step 4: Start the Server
+2. Create a `.env` file in the project root with:
+
+```dotenv
+MONGODB_URI=your-mongodb-atlas-connection-string
+JWT_SECRET=your-strong-secret
+PORT=5000
+NODE_ENV=development
+```
+
+> Do not commit `.env` to source control.
+
+### Run locally
 
 ```bash
 npm start
 ```
 
-The server will run on `http://localhost:5000`
+Then visit:
 
-For development with auto-reload:
+```text
+http://localhost:5000
+```
+
+### Development with auto reload
+
 ```bash
 npm run dev
 ```
 
-### Step 5: Access the App
+## 🌐 Production Deployment
 
-- Open browser → `http://localhost:5000`
-- Sign up for a new account
-- Create groups and start splitting expenses!
+### Recommended: Render
 
-## 📁 Project Structure
+Render is the simplest production option for this Express app.
 
-```
-smart-expense-splitter/
-├── models/              # Database schemas
-│   ├── User.js
-│   └── Group.js
-├── routes/              # API endpoints
-│   ├── auth.js          # Login/Signup
-│   └── groups.js        # Groups & Expenses
-├── middleware/          # Custom middleware
-│   └── auth.js          # JWT verification
-├── login.html           # Login page
-├── signup.html          # Signup page
-├── index.html           # Main app
-├── app.js               # Frontend logic
-├── styles.css           # CSS styles
-├── server.js            # Express server
-├── package.json         # Dependencies
-└── .env                 # Configuration (create this)
-```
+#### Render settings
 
-## 🔑 API Endpoints
+- Service type: **Web Service**
+- Root directory: `./`
+- Build command: **leave empty**
+- Start command: `npm start`
+- Environment variables:
+  - `MONGODB_URI`
+  - `JWT_SECRET`
+  - `NODE_ENV=production`
 
-### Authentication
-- `POST /api/auth/signup` - Create new account
-- `POST /api/auth/login` - Login user
+### Alternative: Vercel
+
+This repository already includes `vercel.json` for Vercel deployment via serverless Node.
+
+#### Vercel settings
+
+- Build Command: **leave empty**
+- Output Directory: **leave empty**
+- Environment Variables:
+  - `MONGODB_URI`
+  - `JWT_SECRET`
+
+> Vercel runs the Express app through `server.js` directly, so there is no custom start command required.
+
+## 🔑 API Reference
+
+### Auth
+
+- `POST /api/auth/signup` — register a new user
+- `POST /api/auth/login` — authenticate and return a JWT
 
 ### Groups
-- `GET /api/groups` - Get all user groups
-- `POST /api/groups` - Create new group
-- `GET /api/groups/:groupId` - Get single group
-- `POST /api/groups/:groupId/expense` - Add expense
-- `DELETE /api/groups/:groupId` - Delete group
 
-All endpoints (except auth) require `Authorization: Bearer <token>` header
+- `GET /api/groups` — list groups for authenticated user
+- `POST /api/groups` — create a new group
+- `GET /api/groups/:groupId` — get details for one group
+- `POST /api/groups/:groupId/expense` — add an expense to a group
+- `DELETE /api/groups/:groupId` — delete a group
 
-## 🌐 Deployment
+> Protected endpoints require `Authorization: Bearer <token>` in the request header.
 
-### Deploy to Vercel (Frontend + Backend)
+## ✅ Deployment Checklist
 
-1. Push your code to GitHub
-2. Go to [Vercel](https://vercel.com)
-3. Connect your GitHub repository
-4. Add environment variables in Vercel dashboard
-5. Deploy!
+- [ ] Add `MONGODB_URI` in deployment environment
+- [ ] Add `JWT_SECRET` in deployment environment
+- [ ] Confirm `.env` is excluded from Git
+- [ ] Verify MongoDB Atlas cluster allows connection from your deployment host
+- [ ] Deploy and test login/signup flows
 
-### Deploy Backend to Railway or Render
+## 🛠 Troubleshooting
 
-1. **Railway**:
-   - Connect GitHub repo to Railway
-   - Add MongoDB URL from your cluster
-   - Deploy automatically
+### CORS / localhost errors
 
-2. **Render**:
-   - Go to [render.com](https://render.com)
-   - Create new Web Service from GitHub
-   - Add environment variables
-   - Deploy!
+In production, the frontend must not call `http://localhost:5000`. Use relative API paths instead.
 
-## 🛠️ Tech Stack
+### Common fixes
 
-- **Backend**: Node.js, Express.js
-- **Database**: MongoDB with Mongoose
-- **Authentication**: JWT (jsonwebtoken), bcryptjs
-- **Frontend**: Vanilla JavaScript, HTML, CSS
-- **Icons**: Lucide Icons
-- **Styling**: CSS Glass Morphism
+- Ensure `JWT_SECRET` is consistent across deployment
+- Ensure MongoDB credentials are correct
+- Check logs for connection or token validation errors
+- Clear browser localStorage if auth state is stale
 
-## 📝 Usage Tips
+## 🔒 Security Notes
 
-1. **Create a Group**: Enter group name and members (comma-separated)
-2. **Add Expenses**: Select group → Add expense details
-3. **View Settlements**: App automatically calculates who owes whom
-4. **Settle Up**: Clear all expenses after settling up with friends
-
-## 🔒 Security
-
-- Passwords are hashed using bcryptjs
-- JWTs expire after 7 days
-- All sensitive data stored in `.env` (never commit this!)
-- MongoDB Atlas encryption support available
-
-## 📞 Troubleshooting
-
-### "Connection error"
-- Make sure MongoDB connection string is correct
-- Check if server is running (`npm start`)
-- Verify `.env` file has correct values
-
-### "Invalid token"
-- Clear browser localStorage
-- Logout and login again
-- Check if JWT_SECRET matches in `.env`
-
-### Port already in use
-```bash
-# Kill process on port 5000 (Windows)
-netstat -ano | findstr :5000
-taskkill /PID <PID> /F
-
-# Or change PORT in .env
-```
+- Passwords are hashed with bcrypt
+- JWT tokens are used for session authentication
+- Sensitive configuration is stored in environment variables
+- Do not include secrets in source control
 
 ## 📄 License
 
-MIT License - Feel free to use and modify!
+MIT License
 
-## 🤝 Support
+## 📬 Contact
 
-For issues or questions, check the MongoDB and Express documentation:
-- [MongoDB Docs](https://docs.mongodb.com)
-- [Express Docs](https://expressjs.com)
+For issues, you can open a repository issue or verify config details in MongoDB and Express documentation.
