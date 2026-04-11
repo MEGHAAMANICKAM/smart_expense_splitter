@@ -1,16 +1,23 @@
-body {
-    font-family: Arial, sans-serif;
-    background: #f4f6f8;
-    margin: 0;
+/* GLOBAL FIX (VERY IMPORTANT) */
+* {
+    box-sizing: border-box;
 }
 
-/* Title */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: #e2e8f0;
+}
+
+/* TITLE */
 h1 {
     text-align: center;
-    margin: 20px 0;
+    margin: 25px 0;
+    font-weight: 600;
 }
 
-/* Layout */
+/* LAYOUT */
 .main-container {
     display: flex;
     justify-content: center;
@@ -18,207 +25,219 @@ h1 {
     padding: 20px;
 }
 
-/* Panels */
-.main-container {
-    display: flex;
-    gap: 30px;
-    padding: 20px;
-    max-width: 1100px;
-    margin: auto;
+/* ===== CENTER BEFORE GROUP OPEN ===== */
+.main-container.center-start {
+    justify-content: center;
 }
 
+.main-container.center-start .right-panel {
+    display: none;
+}
+
+.main-container.center-start .left-panel {
+    margin: 0 auto;
+}
+
+/* CENTER MODE (before click) */
+.main-container.center-mode {
+    justify-content: center;
+}
+
+/* PANELS */
 .left-panel {
-    flex: 1;
+    width: 350px;
 }
 
 .right-panel {
-    flex: 1.5;
+    width: 520px;
+    max-width: 100%;
 }
 
-/* Card style */
-.group-box, .group-card, #expenseSection {
-    background: white;
-    padding: 15px;
+.right-panel input,
+.right-panel select {
+    width: 100%;
+    height: 42px;
+    margin: 10px 0;
     border-radius: 10px;
-    margin-bottom: 15px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    margin-bottom: 15px;
 }
 
-/* Inputs */
+/* GLASS */
+.glass {
+    background: rgba(255,255,255,0.05);
+    border-radius: 16px;
+    padding: 18px;
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.08);
+}
+
+/* INPUTS */
 input, select {
     width: 100%;
     padding: 10px;
     margin: 8px 0;
-    border-radius: 6px;
-    border: 1px solid #ccc;
+    border-radius: 10px;
+    border: none;
+    background: rgba(255,255,255,0.08);
+    color: white;
+    max-width: 100%;
+
 }
 
-button {
+.glass {
     width: 100%;
-    padding: 10px;
-    background: #4caf50;
-    color: white;
+    max-width: 100%;
+}
+
+/* BUTTON */
+button {
     border: none;
-    border-radius: 6px;
+    border-radius: 10px;
+    padding: 10px;
     cursor: pointer;
     font-weight: 600;
-    transition: 0.2s;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
 }
 
-button:hover {
-    opacity: 0.9;
-    transform: scale(1.03);
+/* PRIMARY */
+.primary-btn {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
 }
 
-/* Group Card */
+/* GROUP CARD */
 .group-card {
-    border-left: 5px solid #4caf50;
+    margin-top: 15px;
+    padding: 15px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.06);
 }
 
-/* Group buttons in ONE LINE */
+/* BUTTON ROW (FIXED ONE LINE) */
 .group-actions {
     display: flex;
     gap: 10px;
-    margin-top: 10px;
+    margin-top: 12px;
 }
 
 .group-actions button {
     flex: 1;
-}
-.group-card {
-    padding: 15px;
-}
-
-.group-card p {
-    color: #666;
+    height: 36px;
+    font-size: 13px;
+    border-radius: 8px;
 }
 
-/* Expense Item */
+/* COLORS */
+.open-btn {
+    background: rgba(255,255,255,0.08);
+    color: #e2e8f0;
+    border: 1px solid rgba(255,255,255,0.12);
+}
+
+.open-btn:hover {
+    background: rgba(255,255,255,0.15);
+}
+
+.edit-btn {
+    background: rgba(59,130,246,0.15);
+    color: #60a5fa;
+    border: 1px solid rgba(59,130,246,0.25);
+}
+
+.edit-btn:hover {
+    background: rgba(59,130,246,0.25);
+}
+
+.delete-btn {
+    background: rgba(239,68,68,0.15);
+    color: #f87171;
+    border: 1px solid rgba(239,68,68,0.25);
+}
+
+.delete-btn:hover {
+    background: rgba(239,68,68,0.25);
+}
+
+.lucide {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2;
+}
+
+/* Category colors */
+.food-icon { color: #fbbf24; }
+.travel-icon { color: #38bdf8; }
+.home-icon { color: #a78bfa; }
+.other-icon { color: #94a3b8; }
+
+/* Action icons */
+.edit-icon { color: #60a5fa; }
+.delete-icon { color: #f87171; }
+
+/* EXPENSE */
 .expense-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #fafafa;
-    padding: 10px;
-    margin: 8px 0;
-    border-radius: 6px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.06);
 }
-
-/* Expense buttons */
-.exp-actions button {
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-size: 16px;
-    margin-left: 5px;
-    color: black;
+.exp-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
 }
-
-/* Balance */
+/* BALANCE */
 .balance-card {
-    background: #e8f5e9;
+    background: rgba(34,197,94,0.15);
     padding: 10px;
-    border-radius: 6px;
+    border-radius: 10px;
     margin: 6px 0;
     display: flex;
     justify-content: space-between;
 }
 
-/* Settle button */
-.settle-btn {
-    width: 100%;
-    background: #ff5722;
-}
-
-.group-actions {
+.exp-left {
     display: flex;
-    gap: 8px;
-    margin-top: 10px;
+    flex-direction: column;
+    gap: 4px;
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-    .main-container {
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .left-panel, .right-panel {
-        width: 90%;
-    }
-}
-
-/* Smooth font */
-body {
-    font-family: 'Segoe UI', sans-serif;
-}
-
-/* Card hover */
-.group-card, #expenseSection {
-    transition: all 0.2s ease;
-}
-
-.group-card:hover {
-    transform: translateY(-3px);
-}
-
-/* Active group highlight */
-.active-group {
-    border: 2px solid #4caf50;
-    background: #f1fff3;
-}
-
-/* Better buttons */
-button {
-    font-weight: 600;
-    letter-spacing: 0.3px;
-}
-
-/* Expense item styling */
-.expense-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #ffffff;
-    padding: 12px;
-    margin: 10px 0;
-    border-radius: 8px;
-    border-left: 4px solid #4caf50;
-}
-
-/* Icons spacing */
-.exp-actions button {
-    font-size: 16px;
-}
-
-/* Balance highlight */
-.balance-card {
-    background: #e8f5e9;
-    font-weight: bold;
-}
-
-/* Smooth scroll */
-html {
-    scroll-behavior: smooth;
-}
-
-.active-group {
-    border: 2px solid #4caf50;
-    background: #f1fff3;
-}
-
-h3 {
-    margin-top: 15px;
-    margin-bottom: 5px;
-    color: #444;
+.exp-left strong {
+    font-size: 15px;
 }
 
 .exp-left small {
-    display: block;
-    color: gray;
+    font-size: 12px;
+    color: #94a3b8;
 }
 
-.group-card h3 {
-    margin-bottom: 5px;
+/* SETTLE */
+.settle-btn {
+    margin-top: 10px;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+}
+
+.exp-actions button {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Hover effect */
+.exp-actions button:hover {
+    background: rgba(255,255,255,0.15);
+}
+
+/* HIDDEN */
+.hidden {
+    display: none;
 }

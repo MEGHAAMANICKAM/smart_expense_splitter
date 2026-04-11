@@ -9,7 +9,7 @@ function makeGroup() {
     let rawMembers = membersEl.value.split(",");
 
     if (!gName || rawMembers.length < 1) {
-        alert("Enter valid details da 😅");
+        alert("Enter valid details");
         return;
     }
 
@@ -38,7 +38,7 @@ function renderGroups() {
     box.innerHTML = "";
 
     if (groupData.length === 0) {
-        box.innerHTML = "<p style='text-align:center'>No groups yet 👀</p>";
+        box.innerHbox.innerHTML = "<p style='text-align:center'>No groups yet <i data-lucide='users'></i></p>";TML = "<p style='text-align:center'>No groups yet 👀</p>";
         return;
     }
 
@@ -59,18 +59,22 @@ function renderGroups() {
         <p>Members: ${g.members.join(", ")}</p>
 
         <div class="group-actions">
-            <button onclick="openGroup(${g.id})">Open</button>
-            <button onclick="editGroup(${g.id})" style="background:#2196f3;">Edit</button>
-            <button onclick="deleteGroup(${g.id})" style="background:#f44336;">Delete</button>
+            <button class="open-btn" onclick="openGroup(${g.id})">Open</button>
+            <button class="edit-btn" onclick="editGroup(${g.id})">Edit</button>
+            <button class="delete-btn" onclick="deleteGroup(${g.id})">Delete</button>
         </div>
     `;
 
         box.appendChild(div);
     });
+    lucide.createIcons();
+    
 }
 
 function openGroup(id) {
     activeGroupId = id;
+    document.getElementById("layout").classList.remove("center-start");
+
 
     let grp = groupData.find(g => g.id === id);
 
@@ -148,8 +152,8 @@ function renderExpenses() {
     </div>
 
     <div class="exp-actions">
-        <button title="Edit" onclick="editExpense(${e.id})">✏️</button>
-        <button title="Delete" onclick="deleteExpense(${e.id})">🗑️</button>
+        <button title="Edit" onclick="editExpense(${e.id})"><i data-lucide="edit" class="edit-icon"></i></button>
+        <button title="Delete" onclick="deleteExpense(${e.id})"><i data-lucide="trash-2" class="delete-icon"></i></button>
     </div>
     `;
 
@@ -165,6 +169,7 @@ function renderExpenses() {
     box.appendChild(totalDiv);
 
     calculateBalances();
+    lucide.createIcons();
 }
 
 function calculateBalances() {
@@ -371,7 +376,7 @@ function autoCategory(title) {
         t.includes("tea") ||
         t.includes("restaurant") ||
         t.includes("hotel food")
-    ) return "🍕 Food";
+    ) return "<i data-lucide='utensils'></i> Food";
 
     // 🚗 Travel
     if (
@@ -385,7 +390,7 @@ function autoCategory(title) {
         t.includes("fuel") ||
         t.includes("auto") ||
         t.includes("metro")
-    ) return "🚗 Travel";
+    ) return "<i data-lucide='car'></i> Travel";
 
     // 🏠 Home / Utilities
     if (
@@ -398,7 +403,7 @@ function autoCategory(title) {
         t.includes("wifi") ||
         t.includes("internet") ||
         t.includes("gas")
-    ) return "🏠 Home";
+    ) return "<i data-lucide='home'></i> Home";
 
     // 🎬 Entertainment
     if (
@@ -408,7 +413,7 @@ function autoCategory(title) {
         t.includes("party") ||
         t.includes("concert") ||
         t.includes("spotify")
-    ) return "🎬 Fun";
+    ) return "<i data-lucide='film'></i> Fun";
 
     // 🛍️ Shopping
     if (
@@ -418,7 +423,7 @@ function autoCategory(title) {
         t.includes("amazon") ||
         t.includes("flipkart") ||
         t.includes("purchase")
-    ) return "🛍️ Shopping";
+    ) return "<i data-lucide='shopping-bag'></i> Shopping";
 
     // 💊 Health
     if (
@@ -426,9 +431,9 @@ function autoCategory(title) {
         t.includes("hospital") ||
         t.includes("doctor") ||
         t.includes("pharmacy")
-    ) return "💊 Health";
+    ) return "<i data-lucide='heart-pulse'></i> Health";
 
-    return "🛒 Other";
+    return "<i data-lucide='package'></i> Other";
 }
 
 renderGroups();

@@ -1,53 +1,63 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>SplitMate 💸</title>
+    <title>SplitMate</title>
     <link rel="stylesheet" href="styles.css">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 
 <body>
 
 <div class="app">
 
-    <h1>💸 SplitMate</h1>
-    <div class="main-container">
+    <h1><i data-lucide="wallet"></i> SplitMate</h1>
 
-        <!-- LEFT SIDE -->
+    <div class="main-container center-start" id="layout">
+
+        <!-- LEFT PANEL -->
         <div class="left-panel">
 
-            <div class="group-box">
-                <input id="grpName" placeholder="Group name (Trip, Room etc)" />
+            <div class="group-box glass">
+                <input id="grpName" placeholder="Group name" />
                 <input id="membersInput" placeholder="Members (comma separated)" />
-                <button onclick="makeGroup()">+ Create Group</button>
+                <button onclick="makeGroup()" class="primary-btn">
+                    <i data-lucide="plus"></i> Create Group
+                </button>
             </div>
 
             <div id="groupList"></div>
 
         </div>
 
-        <!-- RIGHT SIDE -->
-        <div class="right-panel">
+        <!-- RIGHT PANEL -->
+        <div class="right-panel" id="rightPanel">
 
-
-            <div id="expenseSection" style="display:none;">
+            <div id="expenseSection" class="glass hidden">
 
                 <h2 id="activeGroupTitle"></h2>
 
-                <input id="expTitle" placeholder="Expense (pizza, rent...)" />
+                <input id="expTitle" placeholder="Expense name" />
                 <input id="expAmount" type="number" placeholder="Amount" />
                 <select id="paidBy"></select>
 
-                <button onclick="addExpense()">+ Add Expense</button>
+                <button onclick="addExpense()" class="primary-btn">
+                    <i data-lucide="plus-circle"></i> Add Expense
+                </button>
 
-                <!-- Expenses -->
-                <h3>💰 Expenses</h3>
+                <h3 class="section-title">
+                    <i data-lucide="receipt"></i> Expenses
+                </h3>
                 <div id="expenseList"></div>
 
-                <!-- Balances -->
-                <h3>📊 Settlements</h3>
+                <h3 class="section-title">
+                    <i data-lucide="bar-chart"></i> Settlements
+                </h3>
                 <div id="balanceSection"></div>
 
-                <button onclick="settleUp()">Settle Up 💸</button>
+                <button class="settle-btn" onclick="settleUp()">
+                    <i data-lucide="credit-card"></i> Settle Up
+                </button>
 
             </div>
 
@@ -55,7 +65,10 @@
 
     </div>
 
-    <script src="app.js"></script>
+</div>
+
+<script src="app.js"></script>
+<script>lucide.createIcons();</script>
 
 </body>
 </html>
