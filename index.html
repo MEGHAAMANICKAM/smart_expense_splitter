@@ -10,45 +10,52 @@
 <div class="app">
 
     <h1>💸 SplitMate</h1>
+    <div class="main-container">
 
-    <!-- Create Group -->
-    <div class="card">
-        <input id="grpName" placeholder="Group name (Trip, Room etc)" />
-        <input id="membersInput" placeholder="Members (comma separated)" />
-        <button onclick="makeGroup()">+ Create Group</button>
-    </div>
+        <!-- LEFT SIDE -->
+        <div class="left-panel">
 
-    <!-- Group List -->
-    <div id="groupList"></div>
+            <div class="group-box">
+                <input id="grpName" placeholder="Group name (Trip, Room etc)" />
+                <input id="membersInput" placeholder="Members (comma separated)" />
+                <button onclick="makeGroup()">+ Create Group</button>
+            </div>
 
-    <!-- Expense Section -->
-    <div id="expenseSection" style="display:none;">
+            <div id="groupList"></div>
 
-        <h2 id="activeGroupTitle"></h2>
-
-        <div class="card">
-            <input id="expTitle" placeholder="Expense (pizza, rent...)" />
-            <input id="expAmount" type="number" placeholder="Amount" />
-            <select id="paidBy"></select>
-            <button onclick="addExpense()">+ Add Expense</button>
         </div>
 
-        <!-- Expenses -->
-        <div id="expenseList"></div>
+        <!-- RIGHT SIDE -->
+        <div class="right-panel">
 
-        <!-- Balances -->
-        <div id="balanceSection"></div>
 
-        <!-- Settle Button -->
-        <button onclick="settleUp()" class="settle-btn">
-            Settle Up 💸
-        </button>
+            <div id="expenseSection" style="display:none;">
+
+                <h2 id="activeGroupTitle"></h2>
+
+                <input id="expTitle" placeholder="Expense (pizza, rent...)" />
+                <input id="expAmount" type="number" placeholder="Amount" />
+                <select id="paidBy"></select>
+
+                <button onclick="addExpense()">+ Add Expense</button>
+
+                <!-- Expenses -->
+                <h3>💰 Expenses</h3>
+                <div id="expenseList"></div>
+
+                <!-- Balances -->
+                <h3>📊 Settlements</h3>
+                <div id="balanceSection"></div>
+
+                <button onclick="settleUp()">Settle Up 💸</button>
+
+            </div>
+
+        </div>
 
     </div>
 
-</div>
-
-<script src="app.js"></script>
+    <script src="app.js"></script>
 
 </body>
 </html>

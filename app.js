@@ -46,6 +46,10 @@ function renderGroups() {
         let div = document.createElement("div");
         div.className = "group-card";
 
+        if (g.id === activeGroupId) {
+        div.classList.add("active-group");
+        }
+
         let colors = ["#4caf50", "#2196f3", "#ff9800", "#9c27b0"];
         let randomColor = colors[Math.floor(Math.random() * colors.length)];
         div.style.borderLeft = `5px solid ${randomColor}`;
@@ -56,8 +60,8 @@ function renderGroups() {
 
         <div class="group-actions">
             <button onclick="openGroup(${g.id})">Open</button>
-            <button onclick="editGroup(${g.id})">Edit</button>
-            <button onclick="deleteGroup(${g.id})">Delete</button>
+            <button onclick="editGroup(${g.id})" style="background:#2196f3;">Edit</button>
+            <button onclick="deleteGroup(${g.id})" style="background:#f44336;">Delete</button>
         </div>
     `;
 
@@ -81,6 +85,9 @@ function openGroup(id) {
         opt.value = m;
         opt.textContent = m;
         select.appendChild(opt);
+        document.getElementById("expenseSection").scrollIntoView({
+        behavior: "smooth"
+        });
     });
 
     renderExpenses();
@@ -92,7 +99,7 @@ function addExpense() {
     let paidBy = document.getElementById("paidBy").value;
 
     if (!title || isNaN(amount) || amount <= 0) {
-        alert("fill details properly 😅");
+        alert("Fill details properly");
         return;
     }
 
@@ -111,6 +118,7 @@ function addExpense() {
 
     document.getElementById("expTitle").value = "";
     document.getElementById("expAmount").value = "";
+    document.getElementById("expTitle").focus();
 
     renderExpenses();
 }
@@ -140,13 +148,21 @@ function renderExpenses() {
     </div>
 
     <div class="exp-actions">
-        <button onclick="editExpense(${e.id})">✏️</button>
-        <button onclick="deleteExpense(${e.id})">🗑️</button>
+        <button title="Edit" onclick="editExpense(${e.id})">✏️</button>
+        <button title="Delete" onclick="deleteExpense(${e.id})">🗑️</button>
     </div>
     `;
 
     box.appendChild(div);
 });
+
+    let total = grp.expenses.reduce((sum, e) => sum + e.amount, 0);
+
+    let totalDiv = document.createElement("div");
+    totalDiv.innerHTML = `<b>Total Spent: ₹${total}</b>`;
+    totalDiv.style.marginTop = "10px";
+
+    box.appendChild(totalDiv);
 
     calculateBalances();
 }
